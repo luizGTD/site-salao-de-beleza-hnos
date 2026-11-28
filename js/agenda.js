@@ -77,10 +77,42 @@
   }
 
   /*
+   * Quem pode atender: a pessoa escolhida; ou, em "quem estiver livre", quem faz todos os
+   * serviços escolhidos (se ninguém faz todos, quem faz pelo menos um deles).
+   */
+  function candidatos(salao, ids, prof) {
+    if (prof && prof !== 'equipe') { var p = acharPessoa(salao, prof); return p ? [p.id] : []; }
+    var cats = categorias(salao, ids);
+    var todos = salao.equipe.filter(function (x) { return pessoaAtende(x, cats); });
+    if (!todos.length) todos = salao.equipe.filter(function (x) { return cats.some(function (c) { return x.cats.indexOf(c) >= 0; }); });
+    return todos.map(function (x) { return x.id; });
+  }
+
+  /*
+   * A agenda de uma pessoa está livre de "ini" a "fim" (minutos)?
+   * Soma a agenda "da casa" (clientes de sempre, simulados de forma estável) com as
+   * reservas de verdade que vieram do servidor: [{ prof, ini, fim }].
+   */
+  function pessoaLivre(salao, chave, pessoa, ini, fim, reservas) {
+    var passo = salao.intervaloMin;
+    if (sorte(chave + '|' + pessoa + '|início|' + ini) < 0.2) return false;
+    for (var t = ini; t < fim; t += passo) if (sorte(chave + '|' + pessoa + '|' + t) < 0.08) return false;
+    return !(reservas || []).some(function (r) { return r.prof === pessoa && r.ini < fim && r.fim > ini; });
+  }
+
+  // quem atende esses serviços nesse horário (id), ou null se ninguém pode
+  function quemAtende(salao, chave, ids, prof, hora, reservas) {
+    var ini = minutos(hora), fim = ini + Math.max(duracao(salao, ids), salao.intervaloMin);
+    var c = candidatos(salao, ids, prof);
+    for (var i = 0; i < c.length; i++) if (pessoaLivre(salao, chave, c[i], ini, fim, reservas)) return c[i];
+    return null;
+  }
+
+  /*
    * Os horários de um dia: [{ hora: 'HH:MM', livre: bool, motivo }]
    * Um horário só serve se o serviço inteiro couber antes de fechar.
    */
-  function horarios(salao, chave, ids, prof, agora) {
+  function horarios(salao, chave, ids, prof, agora, reservas) {
     var h = horarioDoDia(salao, chave);
     if (!h) return [];
     var dur = Math.max(duracao(salao, ids), salao.intervaloMin);
@@ -91,13 +123,7 @@
     for (var m = h.abre; m + dur <= h.fecha; m += passo) {
       var livre = true, motivo = '';
       if (m < limite) { livre = false; motivo = 'já passou'; }
-      // blocos ocupados: cada pedaço do serviço precisa estar livre
-      // (a "equipe" tem mais gente, então tem menos horário ocupado)
-      var chance = prof && prof !== 'equipe' ? 0.09 : 0.05;
-      if (livre && sorte(chave + '|' + (prof || 'equipe') + '|início|' + m) < chance * 2.4) { livre = false; motivo = 'ocupado'; }
-      for (var t = m; livre && t < m + dur; t += passo) {
-        if (sorte(chave + '|' + (prof || 'equipe') + '|' + t) < chance) { livre = false; motivo = 'ocupado'; }
-      }
+      else if (!quemAtende(salao, chave, ids, prof, hhmm(m), reservas)) { livre = false; motivo = 'ocupado'; }
       lista.push({ hora: hhmm(m), livre: livre, motivo: motivo });
     }
     return lista;
@@ -140,7 +166,9 @@
   function mensagem(salao, pedido, agora) {
     var lista = servicosDe(salao, pedido.servicos);
     var t = total(salao, pedido.servicos);
-    var pessoa = pedido.prof && pedido.prof !== 'equipe' ? acharPessoa(salao, pedido.prof) : null;
+    // depois da reserva, o servidor diz quem vai atender (mesmo em "quem estiver livre")
+    var pid = pedido.profAtribuido || pedido.prof;
+    var pessoa = pid && pid !== 'equipe' ? acharPessoa(salao, pid) : null;
     var linhas = ['Olá, ' + salao.nome + '! Quero agendar um horário:', ''];
     lista.forEach(function (s) { linhas.push('• ' + s.nome + ' — ' + (s.aPartir ? 'a partir de ' : '') + reais(s.preco)); });
     linhas.push('');
@@ -149,6 +177,7 @@
     linhas.push('Duração: cerca de ' + textoDuracao(duracao(salao, pedido.servicos)));
     linhas.push('Total: ' + (t.aPartir ? 'a partir de ' : '') + reais(t.valor));
     if (pedido.obs && pedido.obs.trim()) { linhas.push(''); linhas.push('Obs.: ' + pedido.obs.trim()); }
+    if (pedido.reserva) { linhas.push(''); linhas.push('Reserva nº ' + pedido.reserva + ' (horário segurado no site)'); }
     linhas.push('');
     linhas.push('Me chamo ' + (pedido.nome || '').trim() + '.');
     return linhas.join('\n');
@@ -167,6 +196,33 @@
     return null;
   }
 
+  /*
+   * Confere um pedido inteiro, como o servidor recebe (não confia em nada do navegador).
+   * Devolve { erro } ou { ini, fim, servicos, prof (pedida), nome, obs }.
+   */
+  function validarPedido(salao, p, agora) {
+    if (!p || typeof p !== 'object') return { erro: 'pedido inválido' };
+    var ids = Array.isArray(p.servicos) ? p.servicos.filter(function (id, i, a) { return typeof id === 'string' && a.indexOf(id) === i; }) : [];
+    if (!ids.length || ids.length > 8 || ids.some(function (id) { return !acharServico(salao, id); })) return { erro: 'serviços inválidos' };
+    if (typeof p.data !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(p.data)) return { erro: 'dia inválido' };
+    if (!diasDaAgenda(salao, agora).some(function (d) { return d.chave === p.data && d.aberto; })) return { erro: 'dia fora da agenda' };
+    if (typeof p.hora !== 'string' || !/^\d{2}:\d{2}$/.test(p.hora)) return { erro: 'horário inválido' };
+    var prof = p.prof || 'equipe';
+    if (prof !== 'equipe') {
+      var pessoa = acharPessoa(salao, prof);
+      if (!pessoa || !pessoaAtende(pessoa, categorias(salao, ids))) return { erro: 'profissional inválida' };
+    }
+    var nome = typeof p.nome === 'string' ? p.nome.trim() : '';
+    if (nome.length < 2 || nome.length > 60) return { erro: 'nome inválido' };
+    var obs = typeof p.obs === 'string' ? p.obs.trim().slice(0, 240) : '';
+    // o horário existe na grade do dia e não passou (as reservas reais o servidor confere à parte)
+    var grade = horarios(salao, p.data, ids, prof, agora, []);
+    var noDia = grade.filter(function (h) { return h.hora === p.hora; })[0];
+    if (!noDia || noDia.motivo === 'já passou') return { erro: 'horário fora da grade' };
+    var ini = minutos(p.hora);
+    return { ini: ini, fim: ini + Math.max(duracao(salao, ids), salao.intervaloMin), servicos: ids, prof: prof, nome: nome, obs: obs };
+  }
+
   var api = {
     DIAS: DIAS, DIAS_CURTOS: DIAS_CURTOS, MESES: MESES,
     minutos: minutos, hhmm: hhmm, somarDias: somarDias, diaSemana: diaSemana,
@@ -174,6 +230,7 @@
     acharServico: acharServico, acharPessoa: acharPessoa, servicosDe: servicosDe,
     duracao: duracao, total: total, categorias: categorias, pessoaAtende: pessoaAtende,
     horarios: horarios, diasDaAgenda: diasDaAgenda,
+    candidatos: candidatos, pessoaLivre: pessoaLivre, quemAtende: quemAtende, validarPedido: validarPedido,
     reais: reais, textoDuracao: textoDuracao, textoData: textoData,
     mensagem: mensagem, linkWhatsApp: linkWhatsApp, falta: falta
   };

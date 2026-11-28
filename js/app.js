@@ -36,25 +36,27 @@
 
   // ================================================================ estado da cena 3D
   var CENAS = {
-    inicio: { x: 1.5, y: -0.05, escala: 0.92, ruido: 1, cor: '#f1e4da', fita: 1, giro: 0 },
+    inicio: { x: 0.85, y: -0.78, escala: 0.5, ruido: 1, cor: '#f1e4da', fita: 1, giro: 0 },
     atelie: { x: -2.5, y: 1.4, escala: 0.32, ruido: 1.25, cor: '#efd5c9', fita: 0.9, giro: 1.4 },
     especialidades: { x: 2.45, y: 1.25, escala: 0.34, ruido: 1, cor: '#ecd8c6', fita: 0.5, giro: 2.4 },
     servicos: { x: 2.6, y: -1.3, escala: 0.34, ruido: 0.9, cor: '#e9d3c3', fita: 0.35, giro: 3 },
     ritual: { x: -1.75, y: 0.05, escala: 0.78, ruido: 1, cor: '#f1e4da', fita: 1, giro: 3.6 },
+    lookbook: { x: 0, y: 0, escala: 0.5, ruido: 1.1, cor: '#f2e6dc', fita: 0.8, giro: 4 },
     equipe: { x: -2.55, y: 1.25, escala: 0.38, ruido: 1.1, cor: '#efdcd0', fita: 0.6, giro: 4.4 },
-    vozes: { x: 0, y: -0.15, escala: 0.82, ruido: 0.75, cor: '#f4eae2', fita: 0.55, giro: 5 },
+    vozes: { x: 2.6, y: 1.4, escala: 0.28, ruido: 0.9, cor: '#f4eae2', fita: 0.55, giro: 5 },
     agenda: { x: -2.75, y: 1.4, escala: 0.28, ruido: 1, cor: '#ecd5c2', fita: 0.2, giro: 5.6 },
     visita: { x: 2.65, y: 1.25, escala: 0.34, ruido: 1, cor: '#efe0d4', fita: 0.4, giro: 6.2 },
     rodape: { x: 1.72, y: 0.66, escala: 0.29, ruido: 1.3, cor: '#d9b48c', fita: 1, giro: 7 }
   };
   var CENAS_MOVEL = {
-    inicio: { x: 0, y: 0.72, escala: 0.62 },
+    inicio: { x: -0.38, y: 0.05, escala: 0.36 },
     atelie: { x: 0.85, y: 1.72, escala: 0.2 },
     especialidades: { x: 0.7, y: 1.5, escala: 0.26 },
     servicos: { x: 0.75, y: 1.55, escala: 0.22 },
     ritual: { x: 0, y: 0.75, escala: 0.7 },
+    lookbook: { x: 0, y: 0, escala: 0.4 },
     equipe: { x: -0.75, y: 1.5, escala: 0.26 },
-    vozes: { x: 0, y: 0.95, escala: 0.4 },
+    vozes: { x: 0.8, y: 1.6, escala: 0.2 },
     agenda: { x: 0.8, y: 1.6, escala: 0.2 },
     visita: { x: 0.8, y: 1.5, escala: 0.24 },
     rodape: { x: 0.85, y: 1.45, escala: 0.22 }
@@ -78,9 +80,10 @@
   // especialidades
   var trilho = $('#trilho');
   S.categorias.forEach(function (c) {
-    trilho.appendChild(el('article', { class: 'cartao', 'data-cursor': 'ver', 'data-cat': c.id }, [
+    trilho.appendChild(el('article', { class: 'cartao', 'data-cat': c.id }, [
       el('div', { class: 'cartao__caixa' }, [
-        el('img', { src: foto(c.foto, 900), alt: c.alt, loading: 'lazy' }),
+        el('img', { class: 'cartao__base', src: foto(c.foto, 900), alt: '', 'aria-hidden': 'true', loading: 'lazy' }),
+        el('img', { class: 'cartao__cor', src: foto(c.foto, 900), alt: c.alt, loading: 'lazy' }),
         el('span', { class: 'cartao__brilho' }),
         el('div', { class: 'cartao__texto' }, [
           el('span', { class: 'cartao__num', texto: c.romano }),
@@ -89,7 +92,7 @@
           el('span', { class: 'cartao__preco', texto: 'a partir de ' + A.reais(menorPreco(c.id)) })
         ])
       ]),
-      el('a', { class: 'cartao__link', href: '#servicos', 'aria-label': 'Ver serviços de ' + c.nome, 'data-cat': c.id, 'data-cursor': 'ver' })
+      el('a', { class: 'cartao__link', href: '#servicos', 'aria-label': 'Ver serviços de ' + c.nome, 'data-cat': c.id })
     ]));
   });
 
@@ -117,7 +120,7 @@
         el('p', { class: 'item__preco', html: (s.aPartir ? '<small>a partir de</small>' : '') + esc(A.reais(s.preco)) }),
         el('button', {
           class: 'mais', type: 'button', 'data-id': s.id, 'aria-pressed': escolhido ? 'true' : 'false',
-          'aria-label': (escolhido ? 'Tirar ' : 'Adicionar ') + s.nome + ' da agenda', 'data-cursor': escolhido ? 'tirar' : 'adicionar'
+          'aria-label': (escolhido ? 'Tirar ' : 'Adicionar ') + s.nome + ' da agenda'
         })
       ]));
     });
@@ -153,12 +156,14 @@
   });
 
   // equipe
-  var TONS = ['#ecd6c6', '#e6cdb3', '#ecc9c0', '#dfd5c4', '#e8d3cf'];
   var grade = $('#equipe-grade');
   S.equipe.forEach(function (p, i) {
     var ini = p.nome.split(' ').map(function (n) { return n[0]; }).join('');
-    grade.appendChild(el('article', { class: 'pessoa', 'data-revelar': true, style: '--mono:' + TONS[i % TONS.length] }, [
-      el('div', { class: 'pessoa__mono', 'aria-hidden': 'true', texto: ini }),
+    grade.appendChild(el('article', { class: 'pessoa', 'data-revelar': true }, [
+      el('div', { class: 'pessoa__foto' }, [
+        el('img', { src: foto(p.foto, 500), alt: p.alt, loading: 'lazy' }),
+        el('span', { class: 'pessoa__ini', 'aria-hidden': 'true', texto: ini })
+      ]),
       el('div', { class: 'pessoa__txt' }, [
         el('h3', { texto: p.nome }),
         el('p', { class: 'pessoa__papel', texto: p.papel }),
@@ -182,43 +187,60 @@
     avisar('Agenda com ' + p.nome.split(' ')[0] + '. Agora é só escolher dia e hora.');
   });
 
-  // vozes
+  // vozes: foto do resultado à esquerda, depoimento à direita
   var palco = $('#vozes-palco');
-  var pontos = $('#vozes-pontos');
+  var fotosVoz = $('#vozes-fotos');
+  var tempoVoz = $('#voz-tempo');
+  var VOZ_MS = 6500;
   var vozAtual = 0;
+  $('#voz-total').textContent = String(S.vozes.length).padStart(2, '0');
   S.vozes.forEach(function (v, i) {
     var palavras = v.texto.split(' ').map(function (p) { return '<span class="p">' + esc(p) + '</span>'; }).join(' ');
     palco.appendChild(el('figure', { class: 'voz', 'aria-hidden': i ? 'true' : 'false', style: i ? 'visibility:hidden' : '' }, [
+      el('p', { class: 'voz__estrelas', 'aria-label': '5 de 5 estrelas', texto: '★★★★★' }),
       el('blockquote', { html: palavras }),
-      el('figcaption', { texto: v.quem + ' · ' + v.onde })
+      el('figcaption', {}, [
+        el('span', { html: '<b>' + esc(v.quem) + '</b> · ' + esc(v.onde) }),
+        v.servico ? el('span', { class: 'voz__servico', texto: v.servico }) : null
+      ])
     ]));
-    pontos.appendChild(el('button', { type: 'button', role: 'tab', 'aria-selected': i ? 'false' : 'true', 'aria-label': 'Depoimento ' + (i + 1), 'data-i': i }));
+    fotosVoz.appendChild(el('img', { class: i ? '' : 'ativa', src: foto(v.foto, 900), alt: '', loading: 'lazy' }));
   });
+  function correrTempo() {
+    tempoVoz.classList.remove('correndo'); void tempoVoz.offsetWidth; tempoVoz.classList.add('correndo');
+  }
   function mostrarVoz(i) {
+    i = (i + S.vozes.length) % S.vozes.length;
     if (i === vozAtual) return;
-    var vozes = $$('.voz', palco);
-    var sai = vozes[vozAtual], entra = vozes[i];
+    var vozes = $$('.voz', palco), imgs = $$('img', fotosVoz);
+    var sai = vozes[vozAtual], entra = vozes[i], fotoSai = imgs[vozAtual], fotoEntra = imgs[i];
+    var frente = i > vozAtual || (vozAtual === S.vozes.length - 1 && i === 0);
     vozAtual = i;
-    $$('button', pontos).forEach(function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
+    $('#voz-n').textContent = String(i + 1).padStart(2, '0');
     sai.setAttribute('aria-hidden', 'true'); entra.setAttribute('aria-hidden', 'false');
+    fotoSai.classList.remove('ativa'); fotoEntra.classList.add('ativa');
     if (animar) {
-      gsap.to($$('.p, figcaption', sai), { opacity: 0, y: -20, duration: 0.5, stagger: 0.012, ease: 'power2.in', onComplete: function () { sai.style.visibility = 'hidden'; } });
+      gsap.to($$('.p, figcaption, .voz__estrelas', sai), { opacity: 0, y: -16, duration: 0.35, stagger: 0.008, ease: 'power2.in', onComplete: function () { sai.style.visibility = 'hidden'; } });
       entra.style.visibility = '';
-      gsap.fromTo($$('.p, figcaption', entra), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1, stagger: 0.025, ease: 'expo.out', delay: 0.45 });
+      gsap.fromTo($$('.voz__estrelas, .p, figcaption', entra), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.018, ease: 'expo.out', delay: 0.3 });
+      // a foto nova entra como uma cortina, do lado para onde se andou
+      gsap.set(fotoSai, { zIndex: 1 }); gsap.set(fotoEntra, { zIndex: 2, opacity: 1 });
+      gsap.fromTo(fotoEntra, { clipPath: frente ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)', scale: 1.15 }, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: 1.1, ease: 'expo.inOut', onComplete: function () { gsap.set(fotoSai, { opacity: 0 }); } });
     } else {
       sai.style.visibility = 'hidden'; entra.style.visibility = '';
+      fotoSai.style.opacity = '0'; fotoEntra.style.opacity = '1';
     }
-    document.dispatchEvent(new CustomEvent('seda:voz'));
+    correrTempo();
   }
-  pontos.addEventListener('click', function (e) {
-    var b = e.target.closest('button');
-    if (b) { mostrarVoz(+b.dataset.i); reiniciarVozes(); }
-  });
   var relogioVozes;
   function reiniciarVozes() {
     clearInterval(relogioVozes);
-    relogioVozes = setInterval(function () { mostrarVoz((vozAtual + 1) % S.vozes.length); }, 6500);
+    correrTempo();
+    relogioVozes = setInterval(function () { if (!$('.vozes:hover')) mostrarVoz(vozAtual + 1); }, VOZ_MS);
   }
+  $('#voz-ant').addEventListener('click', function () { mostrarVoz(vozAtual - 1); reiniciarVozes(); });
+  $('#voz-prox').addEventListener('click', function () { mostrarVoz(vozAtual + 1); reiniciarVozes(); });
+  tempoVoz.style.setProperty('--voz-ms', VOZ_MS + 'ms');
   reiniciarVozes();
 
   // horários de funcionamento
@@ -258,6 +280,15 @@
 
   $('#link-insta').href = 'https://www.instagram.com/' + S.instagram + '/';
 
+  // lookbook
+  var palcoLook = $('#lookbook-palco');
+  (S.lookbook || []).forEach(function (f) {
+    palcoLook.appendChild(el('figure', { class: 'retrato' }, [
+      el('div', { class: 'retrato__img' }, [el('img', { src: foto(f.foto, 500), alt: f.alt, loading: 'lazy' })]),
+      el('figcaption', { texto: f.legenda })
+    ]));
+  });
+
   // ================================================================ agenda
   var CHAVE = 'seda:agenda';
   var pedido = { servicos: [], prof: 'equipe', data: null, hora: null, nome: '', obs: '' };
@@ -276,6 +307,40 @@
     }
   } catch (e) { /* sem localStorage: segue com o pedido vazio */ }
   function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(pedido)); } catch (e) { /* ok */ } }
+
+  /*
+   * Reservas: com o servidor (Cloudflare Worker + D1), o horário reservado some para todo mundo.
+   * Sem servidor (site copiado como arquivos estáticos), a reserva fica só neste navegador.
+   */
+  var reservasDia = {};   // 'AAAA-MM-DD' → [{ prof, ini, fim }] vindas do servidor
+  var servidor = null;    // null = ainda não sei; true = a API respondeu; false = não há API
+  var CHAVE_LOCAL = 'seda:reservas-locais';
+  function ehJson(r) { return /json/.test(r.headers.get('content-type') || ''); }
+  function reservasLocais() {
+    try { var l = JSON.parse(localStorage.getItem(CHAVE_LOCAL) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; }
+  }
+  function guardarLocal(r) {
+    var l = reservasLocais(); l.push(r);
+    try { localStorage.setItem(CHAVE_LOCAL, JSON.stringify(l.slice(-50))); } catch (e) { /* ok */ }
+  }
+  function reservasDe(data) {
+    return (reservasDia[data] || []).concat(reservasLocais().filter(function (r) { return r.data === data; }));
+  }
+  function carregarOcupados(data) {
+    if (!data || servidor === false) return Promise.resolve();
+    return fetch('/api/ocupados?data=' + encodeURIComponent(data), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok || !ehJson(r)) throw new Error('sem api'); return r.json(); })
+      .then(function (j) { servidor = true; reservasDia[data] = Array.isArray(j.reservas) ? j.reservas : []; })
+      .catch(function () { if (servidor !== true) servidor = false; });
+  }
+  function atualizarDia() {
+    var d = pedido.data;
+    if (!d) return;
+    carregarOcupados(d).then(function () { if (pedido.data === d) desenharAgenda(); });
+  }
+  // a agenda se atualiza sozinha: a cada 30 s e quando a pessoa volta para a aba
+  setInterval(function () { if (document.visibilityState === 'visible') atualizarDia(); }, 30000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') atualizarDia(); });
 
   var nomeInput = $('#nome');
   var obsInput = $('#obs');
@@ -299,7 +364,6 @@
       var sim = pedido.servicos.indexOf(b.dataset.id) >= 0;
       b.setAttribute('aria-pressed', sim ? 'true' : 'false');
       b.setAttribute('aria-label', (sim ? 'Tirar ' : 'Adicionar ') + A.acharServico(S, b.dataset.id).nome + ' da agenda');
-      b.dataset.cursor = sim ? 'tirar' : 'adicionar';
     });
     document.dispatchEvent(new CustomEvent('seda:pulso'));
   }
@@ -335,6 +399,7 @@
     pedido.data = b.dataset.data;
     pedido.hora = null;
     salvar(); desenharAgenda();
+    atualizarDia();
     if (animar) gsap.fromTo($$('.hora', $('#horas')), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.015, ease: 'power3.out' });
   });
   $('#horas').addEventListener('click', function (e) {
@@ -399,7 +464,7 @@
     if (!pedido.data) {
       horas.appendChild(el('p', { class: 'vazio', texto: 'Escolha um dia para ver os horários livres.' }));
     } else {
-      var hs = A.horarios(S, pedido.data, pedido.servicos, pedido.prof);
+      var hs = A.horarios(S, pedido.data, pedido.servicos, pedido.prof, null, reservasDe(pedido.data));
       var livres = hs.filter(function (h) { return h.livre; });
       if (pedido.hora && !livres.some(function (h) { return h.hora === pedido.hora; })) pedido.hora = null;
       if (!livres.length) {
@@ -416,6 +481,7 @@
           }));
         });
       }
+      if (servidor) horas.appendChild(el('p', { class: 'horas__nota' }, [el('i'), 'Agenda ao vivo: horários que outras clientes reservam somem na hora.']));
     }
 
     // etapas feitas
@@ -450,7 +516,7 @@
     var t = A.total(S, pedido.servicos);
     $('#r-total').textContent = (t.aPartir ? 'a partir de ' : '') + A.reais(t.valor);
     var falta = A.falta(pedido);
-    $('#confirmar').disabled = !!falta;
+    $('#confirmar').disabled = !!falta || reservando; // não deixa clicar de novo no meio de uma reserva
     $('#falta').textContent = falta || 'Tudo certo. A mensagem já vai escrita.';
 
     var barra = $('#barra');
@@ -459,19 +525,82 @@
     $('#barra-txt').textContent = n + (n === 1 ? ' serviço · ' : ' serviços · ') + A.reais(t.valor);
   }
 
-  // confirmar
+  // confirmar: primeiro segura o horário, depois abre a mensagem do WhatsApp
   var modal = $('#modal');
-  $('#confirmar').addEventListener('click', function () {
-    if (A.falta(pedido)) return;
-    var msg = A.mensagem(S, pedido);
-    if (!S.demo) { window.open(A.linkWhatsApp(S, msg), '_blank', 'noopener'); return; }
-    $('#zap-msg').textContent = msg;
-    if (typeof modal.showModal === 'function') {
-      modal.showModal();
-      if (lenis) lenis.stop();
-    } else {
-      avisar('Demonstração: a mensagem iria pronta para o WhatsApp do salão.');
+  var botaoConfirmar = $('#confirmar');
+  var textoConfirmar = $('span', botaoConfirmar).textContent;
+  var reservando = false;
+
+  function reservarLocal(c) {
+    var prof = A.quemAtende(S, c.data, c.servicos, c.prof, c.hora, reservasDe(c.data));
+    if (!prof) return { erro: 'ocupado', status: 409 };
+    var ini = A.minutos(c.hora);
+    guardarLocal({ data: c.data, prof: prof, ini: ini, fim: ini + Math.max(A.duracao(S, c.servicos), S.intervaloMin) });
+    return { ok: true, prof: prof, local: true };
+  }
+  function reservar(c) {
+    if (servidor === false) return Promise.resolve(reservarLocal(c));
+    return fetch('/api/reservas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(c) })
+      .then(function (r) {
+        if (!ehJson(r)) { servidor = false; return reservarLocal(c); } // hospedagem sem API
+        return r.json().then(function (j) { j.status = r.status; return j; });
+      })
+      .catch(function () { return servidor ? { erro: 'rede' } : reservarLocal(c); });
+  }
+  function mostrarMensagem(msg, nota, janela) {
+    if (!S.demo) {
+      var link = A.linkWhatsApp(S, msg);
+      if (janela) janela.location.href = link; else window.location.href = link;
+      return;
     }
+    $('#zap-msg').textContent = msg;
+    $('#modal-nota').textContent = nota;
+    if (typeof modal.showModal === 'function') { modal.showModal(); if (lenis) lenis.stop(); }
+    else avisar('Demonstração: a mensagem iria pronta para o WhatsApp do salão.');
+  }
+
+  botaoConfirmar.addEventListener('click', function () {
+    if (A.falta(pedido) || reservando) return;
+    reservando = true;
+    botaoConfirmar.disabled = true;
+    $('span', botaoConfirmar).textContent = 'Reservando o horário…';
+    // a janela do WhatsApp abre já no clique (senão o navegador bloqueia), e recebe o link depois
+    var janela = !S.demo ? window.open('about:blank', '_blank') : null;
+    if (janela) janela.opener = null;
+    var c = { servicos: pedido.servicos.slice(), data: pedido.data, hora: pedido.hora, prof: pedido.prof, nome: pedido.nome, obs: pedido.obs };
+    reservar(c).then(function (r) {
+      if (r.ok) {
+        var ini = A.minutos(c.hora);
+        if (!r.local) (reservasDia[c.data] = reservasDia[c.data] || []).push({ prof: r.prof, ini: ini, fim: ini + Math.max(A.duracao(S, c.servicos), S.intervaloMin) });
+        var pessoa = A.acharPessoa(S, r.prof);
+        var msg = A.mensagem(S, Object.assign({}, pedido, { profAtribuido: r.prof, reserva: r.id || null }));
+        var quando = A.textoData(c.data, null, S.fusoHorario) + ' às ' + c.hora;
+        var nota = r.local
+          ? 'O horário ficou marcado neste navegador. Com o servidor ligado, ele some da agenda de todo mundo. Nesta demonstração nenhum WhatsApp é enviado.'
+          : 'O horário já está reservado no site (nº ' + r.id + '): quem abrir a agenda agora vê ' + quando + ' ocupado. Nesta demonstração nenhum WhatsApp é enviado.';
+        pedido.hora = null;
+        salvar(); desenharAgenda();
+        avisar('Reservado: ' + quando + (pessoa ? ' com ' + pessoa.nome.split(' ')[0] : ''));
+        mostrarMensagem(msg, nota, janela);
+        return;
+      }
+      if (janela) janela.close();
+      if (r.status === 409) {
+        avisar('Esse horário acabou de ser reservado por outra cliente. Escolha outro.');
+        pedido.hora = null; salvar(); desenharAgenda(); atualizarDia();
+      } else if (r.status === 429) {
+        avisar('Muitas reservas seguidas daqui. Fale direto com o salão pelo WhatsApp.');
+      } else if (r.erro === 'rede') {
+        avisar('Sem conexão agora. Tente de novo em instantes.');
+      } else {
+        avisar('Não deu para reservar: ' + (r.erro || 'erro desconhecido') + '.');
+        atualizarDia();
+      }
+    }).then(function () {
+      reservando = false;
+      $('span', botaoConfirmar).textContent = textoConfirmar;
+      desenharResumo();
+    });
   });
   modal.addEventListener('click', function (e) {
     if (e.target === modal || e.target.closest('[data-fechar]')) modal.close();
@@ -494,6 +623,7 @@
   desenharLista(false);
   desenharAgenda();
   escolherAba(catAtiva);
+  atualizarDia();
 
   // ================================================================ rolagem (Lenis)
   var lenis = null;
@@ -569,28 +699,8 @@
     ['atelie', 'servicos', 'ritual', 'equipe', 'visita'].forEach(function (id) { io.observe($('#' + id)); });
   }
 
-  // ================================================================ cursor e botões magnéticos
+  // ================================================================ botões magnéticos e inclinação 3D
   if (cursorFino && !reduzir) {
-    raiz.classList.add('tem-cursor');
-    var cursor = $('.cursor'), anel = $('.cursor__anel'), pontoC = $('.cursor__ponto'), rotulo = $('.cursor__rotulo');
-    var cx = innerWidth / 2, cy = innerHeight / 2, ax = cx, ay = cy;
-    window.addEventListener('pointermove', function (e) { cx = e.clientX; cy = e.clientY; }, { passive: true });
-    (function seguir() {
-      ax += (cx - ax) * 0.16; ay += (cy - ay) * 0.16;
-      pontoC.style.transform = 'translate(' + cx + 'px,' + cy + 'px)';
-      anel.style.transform = 'translate(' + ax + 'px,' + ay + 'px)';
-      requestAnimationFrame(seguir);
-    })();
-    document.addEventListener('pointerover', function (e) {
-      var r = e.target.closest('[data-cursor]');
-      var l = e.target.closest('a, button, summary, [role="tab"]');
-      cursor.classList.toggle('rotulado', !!r);
-      cursor.classList.toggle('sobre', !!l && !r);
-      if (r) rotulo.textContent = r.dataset.cursor;
-    });
-    document.addEventListener('pointerleave', function () { cursor.style.opacity = '0'; });
-    document.addEventListener('pointerenter', function () { cursor.style.opacity = '1'; });
-
     $$('.magnetico').forEach(function (b) {
       b.addEventListener('pointermove', function (e) {
         var r = b.getBoundingClientRect();
@@ -665,36 +775,48 @@
 
   // ---------------------------------------------------------------- abertura
   (function abertura() {
+    performance.mark('seda:abertura-inicio');
+    // rápida: ~1,3 s até o site; na mesma visita (recarregar a página), mais rápida ainda
+    var jaViu = false;
+    try { jaViu = sessionStorage.getItem('seda:abertura') === '1'; sessionStorage.setItem('seda:abertura', '1'); } catch (e) { /* ok */ }
+    var ritmo = jaViu ? 0.45 : 1;
     var conta = { v: 0 };
-    var pronto3D = !!window.SEDA_3D_PRONTO;
-    document.addEventListener('seda:3d-pronto', function () { pronto3D = true; });
+    var saiu = false;
     var tl = gsap.timeline();
-    tl.to('.abertura__marca span', { y: '0%', duration: 1.3, stagger: 0.09, ease: 'expo.out' }, 0.1)
-      .to('.abertura__frase', { opacity: 1, duration: 1 }, 0.6)
+    tl.to('.abertura__marca span', { y: '0%', duration: 0.7 * ritmo, stagger: 0.05 * ritmo, ease: 'expo.out' }, 0)
+      .to('.abertura__frase', { opacity: 1, duration: 0.5 * ritmo }, 0.25 * ritmo)
       .to(conta, {
-        v: 100, duration: 2.1, ease: 'power2.inOut',
+        v: 100, duration: 0.9 * ritmo, ease: 'power2.inOut',
         onUpdate: function () {
           $('#abertura-conta').textContent = Math.round(conta.v);
           $('#abertura-linha').style.transform = 'scaleX(' + (conta.v / 100) + ')';
         }
-      }, 0.2);
-    tl.eventCallback('onComplete', function esperar() {
-      // espera a cena 3D (no máximo mais 2,5 s) e as fontes
-      var limite = Date.now() + 2500;
+      }, 0.05);
+    tl.eventCallback('onComplete', function () {
+      performance.mark('seda:abertura-contou');
+      // espera as fontes no máximo mais 0,3 s (a cena 3D é montada depois, com o site aberto)
+      var limite = Date.now() + 300;
       (function checar() {
-        var fontes = !document.fonts || document.fonts.status === 'loaded';
-        if ((pronto3D || raiz.classList.contains('sem-3d') || Date.now() > limite) && (fontes || Date.now() > limite)) sair();
-        else setTimeout(checar, 80);
+        if (!document.fonts || document.fonts.status === 'loaded' || Date.now() > limite) sair();
+        else setTimeout(checar, 40);
       })();
     });
+    // clicar, rolar ou apertar uma tecla pula a abertura
+    function pular() { if (!saiu) { tl.progress(1); sair(); } }
+    ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(function (ev) { window.addEventListener(ev, pular, { once: true, passive: true }); });
     function sair() {
-      var s = gsap.timeline({ onComplete: function () { var ab = $('#abertura'); if (ab) ab.remove(); } });
-      s.to('.abertura__marca span', { y: '-105%', duration: 0.9, stagger: 0.05, ease: 'expo.in' }, 0)
-        .to('.abertura__frase, .abertura__pe', { opacity: 0, duration: 0.5 }, 0)
-        .to('#abertura', { clipPath: 'inset(0 0 100% 0)', duration: 1.2, ease: 'expo.inOut' }, 0.55)
-        .add(abrirSite, 0.9)
-        .to('.heroi__titulo .linha > span', { y: '0%', duration: 1.6, stagger: 0.12, ease: 'expo.out' }, 1.05)
-        .fromTo('[data-entra]', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.2, stagger: 0.08, ease: 'expo.out' }, 1.4);
+      if (saiu) return;
+      saiu = true;
+      performance.mark('seda:abertura-saiu');
+      var s = gsap.timeline();
+      s.to('.abertura__marca span', { y: '-105%', duration: 0.45, stagger: 0.03, ease: 'expo.in' }, 0)
+        .to('.abertura__frase, .abertura__pe', { opacity: 0, duration: 0.3 }, 0)
+        .to('#abertura', { clipPath: 'inset(0 0 100% 0)', duration: 0.7, ease: 'expo.inOut', onComplete: function () { var ab = $('#abertura'); if (ab) ab.remove(); } }, 0.2)
+        .add(abrirSite, 0.3)
+        .fromTo('.heroi__foto', { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'expo.inOut' }, 0.3)
+        .fromTo('.heroi__foto img', { scale: 1.25 }, { scale: 1, duration: 1.8, ease: 'expo.out' }, 0.3)
+        .to('.heroi__titulo .linha > span', { y: '0%', duration: 1.2, stagger: 0.08, ease: 'expo.out' }, 0.45)
+        .fromTo('[data-entra]', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.9, stagger: 0.05, ease: 'expo.out' }, 0.7);
     }
   })();
 
@@ -706,7 +828,12 @@
     });
   });
   // o herói "afunda" ao rolar
-  gsap.to('.heroi__titulo', { yPercent: 18, opacity: 0.15, ease: 'none', scrollTrigger: { trigger: '.heroi', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('.heroi__foto img', { yPercent: -10, ease: 'none', scrollTrigger: { trigger: '.heroi', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('.heroi__foto', { y: -60, ease: 'none', scrollTrigger: { trigger: '.heroi', start: 'top top', end: 'bottom top', scrub: true } });
+  // o título se abre para os lados, abrindo caminho para a pérola
+  $$('.heroi__titulo .linha').forEach(function (l, i) {
+    gsap.to(l, { x: function () { return (i % 2 ? 1 : -1) * window.innerWidth * (0.22 + i * 0.06); }, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.heroi', start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
+  });
 
   // ---------------------------------------------------------------- revelações
   ST.batch('[data-revelar]', {
@@ -767,15 +894,15 @@
       atual = i;
       if (antes >= 0) {
         var sai = passos[antes];
-        gsap.to($$('.c', sai), { yPercent: -100, opacity: 0, duration: 0.5, stagger: 0.02, ease: 'power3.in', overwrite: true });
-        gsap.to($('p', sai), { opacity: 0, y: -16, duration: 0.4, overwrite: true });
-        gsap.to(sai, { autoAlpha: 0, delay: 0.5, duration: 0.01 });
+        gsap.to($$('.c', sai), { yPercent: -100, opacity: 0, duration: 0.3, stagger: 0.012, ease: 'power3.in', overwrite: true });
+        gsap.to($('p', sai), { opacity: 0, y: -16, duration: 0.25, overwrite: true });
+        gsap.to(sai, { autoAlpha: 0, delay: 0.32, duration: 0.01 });
       }
       var entra = passos[i];
       gsap.set(entra, { autoAlpha: 1 });
-      gsap.fromTo($$('.c', entra), { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.1, stagger: 0.035, ease: 'expo.out', delay: antes >= 0 ? 0.35 : 0, overwrite: true });
-      gsap.fromTo($('p', entra), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1, ease: 'expo.out', delay: antes >= 0 ? 0.55 : 0.2, overwrite: true });
-      gsap.to(spans, { yPercent: -100 * i, duration: 1.2, ease: 'expo.inOut' });
+      gsap.fromTo($$('.c', entra), { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7, stagger: 0.022, ease: 'expo.out', delay: antes >= 0 ? 0.2 : 0, overwrite: true });
+      gsap.fromTo($('p', entra), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out', delay: antes >= 0 ? 0.3 : 0.1, overwrite: true });
+      gsap.to(spans, { yPercent: -100 * i, duration: 0.8, ease: 'expo.inOut' });
       if (cenaAtual === 'ritual') aplicarCena('ritual', { cor: CORES_RITUAL[i], giro: 3.6 + i * 1.3, ruido: 0.9 + i * 0.25 });
     }
     ST.create({
@@ -794,6 +921,48 @@
       }
     });
     mostrar(0);
+  })();
+
+  // ---------------------------------------------------------------- lookbook (inspirado no "Card Story" do Motion Sites)
+  (function lookbook() {
+    var cartoes = $$('.retrato', palcoLook);
+    if (!cartoes.length) return;
+    // onde cada retrato termina: uma fileira em cima e outra embaixo do título
+    function destino(i) {
+      var movel = ehMovel();
+      var filas = movel ? [3, 3] : [5, 4];
+      if (i >= filas[0] + filas[1]) return null; // no celular, quem não cabe sai de cena
+      var fila = i < filas[0] ? 0 : 1, pos = fila ? i - filas[0] : i, n = filas[fila];
+      var passo = (movel ? 0.3 : 0.17) * innerWidth;
+      return { x: (pos - (n - 1) / 2) * passo, y: (fila ? 1 : -1) * innerHeight * (movel ? 0.27 : 0.3), r: (pos - (n - 1) / 2) * (fila ? -2.5 : 2.5) };
+    }
+    // ponto de partida: espalhados no fundo do espaço, girando (fixo, para não mudar a cada refresh)
+    var sementes = cartoes.map(function (c, i) {
+      var a = i * 2.39996;
+      return { x: Math.cos(a) * (0.35 + (i % 3) * 0.12), y: Math.sin(a) * (0.42 + (i % 2) * 0.12), z: -1800 - (i % 4) * 500, rx: (i % 2 ? 1 : -1) * (25 + i * 4), ry: (i % 3 - 1) * 40, rz: (i % 2 ? -1 : 1) * (12 + i * 3) };
+    });
+    function largura() { cartoes.forEach(function (c) { c.style.setProperty('--rw', ehMovel() ? '26vw' : ''); }); }
+    largura();
+    window.addEventListener('resize', largura);
+    gsap.set(cartoes, { xPercent: -50, yPercent: -50 }); // centralizados no ponto (left/top 50%)
+    var tl = gsap.timeline({ scrollTrigger: { trigger: '.lookbook', start: 'top 85%', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true } });
+    tl.fromTo('#lookbook-titulo', { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'power2.out' }, 0);
+    cartoes.forEach(function (c, i) {
+      var s0 = sementes[i];
+      tl.fromTo(c, {
+        x: function () { return s0.x * innerWidth; }, y: function () { return s0.y * innerHeight; }, z: s0.z,
+        rotationX: s0.rx, rotationY: s0.ry, rotationZ: s0.rz, opacity: 0
+      }, {
+        x: function () { var d = destino(i); return d ? d.x : s0.x * innerWidth * 1.6; },
+        y: function () { var d = destino(i); return d ? d.y : s0.y * innerHeight * 1.6; },
+        z: function () { return destino(i) ? 0 : 400; },
+        rotationX: 0, rotationY: 0,
+        rotationZ: function () { var d = destino(i); return d ? d.r : 0; },
+        opacity: function () { return destino(i) ? 1 : 0; },
+        duration: 0.8, ease: 'power3.out'
+      }, 0.02 + i * 0.02);
+    });
+    tl.to({}, { duration: 0.35 }); // a parede fica montada enquanto a seção está presa
   })();
 
   // ---------------------------------------------------------------- rodapé

@@ -98,18 +98,31 @@ window.SALAO = {
   ],
 
   equipe: [
-    { id: 'helena', nome: 'Helena Prado', papel: 'Direção criativa · corte', cats: ['cabelo', 'noivas'], frase: 'Corta pensando em como o cabelo vai estar daqui a um mês.' },
-    { id: 'marina', nome: 'Marina Alves', papel: 'Colorista', cats: ['cabelo'], frase: 'Loiros que não amarelam e morenas que brilham.' },
-    { id: 'beatriz', nome: 'Beatriz Lima', papel: 'Nail designer', cats: ['unhas'], frase: 'Cutilagem delicada e um acabamento que dura.' },
-    { id: 'lia', nome: 'Lia Moraes', papel: 'Esteticista', cats: ['pele'], frase: 'Pele em primeiro lugar, maquiagem depois.' },
-    { id: 'clara', nome: 'Clara Nunes', papel: 'Olhar · maquiagem', cats: ['olhar', 'noivas'], frase: 'Desenha sobrancelhas como quem desenha moldura.' }
+    { id: 'helena', nome: 'Helena Prado', papel: 'Direção criativa · corte', foto: 'https://images.unsplash.com/photo-1774660810744-fd0fbbf99765', alt: 'Cabeleireira finalizando um penteado preso', cats: ['cabelo', 'noivas'], frase: 'Corta pensando em como o cabelo vai estar daqui a um mês.' },
+    { id: 'marina', nome: 'Marina Alves', papel: 'Colorista', foto: 'https://images.unsplash.com/photo-1580618672591-eb180b1a973f', alt: 'Escova com secador em cabelo com mechas', cats: ['cabelo'], frase: 'Loiros que não amarelam e morenas que brilham.' },
+    { id: 'beatriz', nome: 'Beatriz Lima', papel: 'Nail designer', foto: 'https://images.unsplash.com/photo-1632345031435-8727f6897d53', alt: 'Manicure fazendo as unhas de uma cliente', cats: ['unhas'], frase: 'Cutilagem delicada e um acabamento que dura.' },
+    { id: 'lia', nome: 'Lia Moraes', papel: 'Esteticista', foto: 'https://images.unsplash.com/photo-1552693673-1bf958298935', alt: 'Tratamento facial com cliente de olhos fechados', cats: ['pele'], frase: 'Pele em primeiro lugar, maquiagem depois.' },
+    { id: 'clara', nome: 'Clara Nunes', papel: 'Olhar · maquiagem', foto: 'https://images.unsplash.com/photo-1638628064365-f08ad0ec8245', alt: 'Maquiadora desenhando a sobrancelha de uma cliente', cats: ['olhar', 'noivas'], frase: 'Desenha sobrancelhas como quem desenha moldura.' }
+  ],
+
+  // fotos da seção Lookbook (Unsplash)
+  lookbook: [
+    { foto: 'https://images.unsplash.com/photo-1629397685944-7073f5589754', alt: 'Cachos modelados com babyliss', legenda: 'Ondas soltas' },
+    { foto: 'https://images.unsplash.com/photo-1643648854897-7b5845b4c04c', alt: 'Unhas amendoadas em rosa', legenda: 'Rosa seda' },
+    { foto: 'https://images.unsplash.com/photo-1623428455512-264b33ca8cec', alt: 'Coque de noiva com pente de cristais', legenda: 'Coque baixo' },
+    { foto: 'https://images.unsplash.com/photo-1761718210089-ba3bb5ccb54f', alt: 'Tratamento facial com máscara', legenda: 'Facial de seda' },
+    { foto: 'https://images.unsplash.com/photo-1619718633303-3e73266c5b6c', alt: 'Cachos volumosos e definidos', legenda: 'Cachos' },
+    { foto: 'https://images.unsplash.com/photo-1564278692313-b2d65996fc93', alt: 'Olho com cílios curvados e sobrancelha desenhada', legenda: 'Olhar' },
+    { foto: 'https://images.unsplash.com/photo-1562259920-47afc3030ba2', alt: 'Cabelo loiro em movimento', legenda: 'Loiro claro' },
+    { foto: 'https://images.unsplash.com/photo-1630843599725-32ead7671867', alt: 'Manicure branca, unhas curtas', legenda: 'Branco leite' },
+    { foto: 'https://images.unsplash.com/photo-1722805740076-7c51a8669afc', alt: 'Noiva diante do espelho, em preto e branco', legenda: 'O grande dia' }
   ],
 
   // depoimentos de exemplo (a Seda é fictícia)
   vozes: [
-    { texto: 'Saí com o cabelo que eu pedia há anos e ninguém entendia. A Helena entendeu em cinco minutos.', quem: 'Ana C.', onde: 'Pinheiros' },
-    { texto: 'Parece um spa, mas com hora marcada de verdade. Cheguei, fui atendida, nada de espera.', quem: 'Juliana M.', onde: 'Vila Madalena' },
-    { texto: 'Fiz o dia da noiva aqui. Foi o momento mais calmo do meu casamento inteiro.', quem: 'Renata P.', onde: 'Moema' },
-    { texto: 'O gel da Beatriz durou três semanas sem lascar. Virei cliente fixa.', quem: 'Camila R.', onde: 'Jardins' }
+    { texto: 'Saí com o cabelo que eu pedia há anos e ninguém entendia. A Helena entendeu em cinco minutos.', quem: 'Ana C.', onde: 'Pinheiros', servico: 'Corte feminino + escova', foto: 'https://images.unsplash.com/photo-1629397685944-7073f5589754', alt: 'Cabelo castanho com ondas modeladas, visto de costas' },
+    { texto: 'Parece um spa, mas com hora marcada de verdade. Cheguei, fui atendida, nada de espera.', quem: 'Juliana M.', onde: 'Vila Madalena', servico: 'Facial de seda', foto: 'https://images.unsplash.com/photo-1595871151608-bc7abd1caca3', alt: 'Sala de estética clara com maca e espelho' },
+    { texto: 'Fiz o dia da noiva aqui. Foi o momento mais calmo do meu casamento inteiro.', quem: 'Renata P.', onde: 'Moema', servico: 'Dia da noiva', foto: 'https://images.unsplash.com/photo-1623428455512-264b33ca8cec', alt: 'Coque de noiva com pente de cristais' },
+    { texto: 'O gel da Beatriz durou três semanas sem lascar. Virei cliente fixa.', quem: 'Camila R.', onde: 'Jardins', servico: 'Esmaltação em gel', foto: 'https://images.unsplash.com/photo-1643648854897-7b5845b4c04c', alt: 'Unhas amendoadas em esmalte rosa' }
   ]
 };

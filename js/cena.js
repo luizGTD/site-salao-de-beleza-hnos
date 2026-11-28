@@ -6,9 +6,11 @@
  * ({ x, y, escala, ruido, cor, fita, giro }); aqui os valores são perseguidos com suavidade.
  * Mouse: inclina a joia e "afunda" a superfície na direção do cursor.
  * Clique/toque na pérola: um pulso.
+ *
+ * Para a abertura não travar, o Three.js é só baixado cedo (modulepreload no index.html);
+ * a cena é montada logo depois que o site abre, e a pérola surge crescendo.
  */
-import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+let THREE, RoomEnvironment;
 
 const raiz = document.documentElement;
 const canvas = document.getElementById('cena');
@@ -16,18 +18,32 @@ const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const movel = matchMedia('(max-width: 860px)').matches;
 
 let renderer;
-try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-} catch (e) {
-  renderer = null;
+
+// espera o site abrir (e o topo entrar), depois um momento ocioso, e então monta a cena
+function depoisDeAbrir(fn) {
+  let feito = false;
+  const rodar = () => { if (!feito) { feito = true; fn(); } };
+  const agendar = () => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(rodar, { timeout: 600 }) : rodar()), 600);
+  if (!raiz.classList.contains('carregando')) agendar();
+  else document.addEventListener('seda:comecar', agendar, { once: true });
+  setTimeout(rodar, 6000); // garantia, se o aviso de abertura nunca vier
 }
 
-if (!renderer || !renderer.getContext()) {
-  raiz.classList.add('sem-3d');
-  window.SEDA_3D_PRONTO = false;
-} else {
+depoisDeAbrir(async () => {
+  try {
+    THREE = await import('three');
+    ({ RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js'));
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  } catch (e) {
+    renderer = null;
+  }
+  if (!renderer || !renderer.getContext()) {
+    raiz.classList.add('sem-3d');
+    window.SEDA_3D_PRONTO = false;
+    return;
+  }
   iniciar();
-}
+});
 
 function iniciar() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, movel ? 1.5 : 2));
@@ -242,7 +258,7 @@ function iniciar() {
   const mouse = { x: 0, y: 0, sx: 0, sy: 0, vel: 0, px: 0, py: 0 };
   let pulso = 0;
   let entrada = 0;     // 0..1, cresce quando a abertura termina
-  let comecou = false;
+  let comecou = !raiz.classList.contains('carregando'); // em geral o site já abriu quando a cena é montada
 
   window.addEventListener('pointermove', (e) => {
     mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -345,9 +361,14 @@ function iniciar() {
     requestAnimationFrame(quadro);
   }
 
-  // compila antes de mostrar, para o primeiro quadro não engasgar
-  renderer.compile(cena, camera);
-  window.SEDA_3D_PRONTO = true;
-  document.dispatchEvent(new CustomEvent('seda:3d-pronto'));
-  requestAnimationFrame(quadro);
+  // prepara os shaders sem travar a página (compileAsync usa a compilação paralela da GPU,
+  // quando existe): a abertura segue animando enquanto isso. Só então a pérola começa a aparecer.
+  function comecar() {
+    window.SEDA_3D_PRONTO = true;
+    document.dispatchEvent(new CustomEvent('seda:3d-pronto'));
+    relogio.getDelta();
+    requestAnimationFrame(quadro);
+  }
+  if (renderer.compileAsync) renderer.compileAsync(cena, camera).then(comecar, comecar);
+  else { renderer.compile(cena, camera); comecar(); }
 }

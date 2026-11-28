@@ -30,6 +30,8 @@
   <script src="config/salao.js" defer></script>
   <script src="js/agenda.js" defer></script>
   <script src="js/app.js" defer></script>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js" crossorigin>
   <script type="module" src="js/cena.js"></script>
 </head>
 <body>
@@ -53,11 +55,6 @@
   <div class="orbe-reserva" aria-hidden="true"></div>
   <div class="grao" aria-hidden="true"></div>
 
-  <!-- cursor -->
-  <div class="cursor" aria-hidden="true">
-    <span class="cursor__anel"><em class="cursor__rotulo"></em></span>
-    <span class="cursor__ponto"></span>
-  </div>
 
   <!-- topo -->
   <header class="topo" id="topo">
@@ -75,7 +72,7 @@
       <a href="#equipe" data-link>Equipe</a>
       <a href="#visita" data-link>Visita</a>
     </nav>
-    <a class="topo__agendar magnetico" href="#agenda" data-cursor="agendar">
+    <a class="topo__agendar magnetico" href="#agenda">
       <span>Agendar</span>
       <span class="selo" id="selo" hidden>0</span>
     </a>
@@ -100,6 +97,10 @@
 
     <!-- HERÓI -->
     <section class="heroi" id="inicio" data-cena="inicio">
+      <figure class="heroi__foto">
+        <img src="https://images.unsplash.com/photo-1678567535515-e23d231697a1?w=1100&q=80&auto=format&fit=crop" alt="Cliente com cabelo longo em ondas cor de mel" fetchpriority="high">
+        <figcaption>Ondas mel · corte &amp; cor</figcaption>
+      </figure>
       <p class="heroi__sobre rotulo" data-entra>Ateliê de beleza<br>Jardins — São Paulo</p>
       <h1 class="heroi__titulo">
         <span class="linha"><span>A beleza</span></span>
@@ -137,20 +138,29 @@
         </div>
       </div>
       <ul class="pilares">
-        <li class="pilar" data-revelar>
-          <span class="pilar__num">01</span>
-          <h3>Tempo de sobra</h3>
-          <p>Nenhum horário é encaixado no do outro. Você chega e é atendida na hora marcada.</p>
+        <li class="pilar">
+          <figure class="pilar__foto" data-foto><img src="https://images.unsplash.com/photo-1695527081827-fdbc4e77be9b?w=800&q=80&auto=format&fit=crop" alt="Sala clara do ateliê com cadeira, lavatório e planta" loading="lazy" data-parallax="-8"></figure>
+          <div class="pilar__txt" data-revelar>
+            <span class="pilar__num">01</span>
+            <h3>Tempo de sobra</h3>
+            <p>Nenhum horário é encaixado no do outro. Você chega e é atendida na hora marcada.</p>
+          </div>
         </li>
-        <li class="pilar" data-revelar>
-          <span class="pilar__num">02</span>
-          <h3>Produto certo</h3>
-          <p>Marcas profissionais, escolhidas para o seu tipo de fio e de pele — nunca o mesmo para todo mundo.</p>
+        <li class="pilar">
+          <figure class="pilar__foto" data-foto><img src="https://images.unsplash.com/photo-1634449571010-02389ed0f9b0?w=800&q=80&auto=format&fit=crop" alt="Lavagem de cabelo com massagem no lavatório" loading="lazy" data-parallax="-8"></figure>
+          <div class="pilar__txt" data-revelar>
+            <span class="pilar__num">02</span>
+            <h3>Produto certo</h3>
+            <p>Marcas profissionais, escolhidas para o seu tipo de fio e de pele — nunca o mesmo para todo mundo.</p>
+          </div>
         </li>
-        <li class="pilar" data-revelar>
-          <span class="pilar__num">03</span>
-          <h3>Resultado que dura</h3>
-          <p>Você sai com as dicas para manter em casa e com o próximo retorno já sugerido.</p>
+        <li class="pilar">
+          <figure class="pilar__foto" data-foto><img src="https://images.unsplash.com/photo-1672788725446-c303ec2b318e?w=800&q=80&auto=format&fit=crop" alt="Penteado preso com acessório sendo finalizado com spray" loading="lazy" data-parallax="-8"></figure>
+          <div class="pilar__txt" data-revelar>
+            <span class="pilar__num">03</span>
+            <h3>Resultado que dura</h3>
+            <p>Você sai com as dicas para manter em casa e com o próximo retorno já sugerido.</p>
+          </div>
         </li>
       </ul>
       <div class="atelie__fotos">
@@ -224,10 +234,19 @@
       </div>
     </section>
 
+    <!-- LOOKBOOK -->
+    <section class="lookbook" id="lookbook" data-cena="lookbook">
+      <div class="lookbook__fixo">
+        <p class="rotulo lookbook__rotulo">(05) — Lookbook</p>
+        <h2 class="lookbook__titulo" id="lookbook-titulo">Cada visita,<br><em>um retrato.</em></h2>
+        <div class="lookbook__palco" id="lookbook-palco"></div>
+      </div>
+    </section>
+
     <!-- EQUIPE -->
     <section class="equipe" id="equipe" data-cena="equipe">
       <header class="equipe__topo">
-        <p class="rotulo" data-revelar>(05) — Equipe</p>
+        <p class="rotulo" data-revelar>(06) — Equipe</p>
         <h2 data-revelar>As mãos <em>por trás</em>.</h2>
       </header>
       <div class="equipe__grade" id="equipe-grade"></div>
@@ -235,15 +254,28 @@
 
     <!-- VOZES -->
     <section class="vozes" id="vozes" data-cena="vozes">
-      <p class="rotulo" data-revelar>(06) — Quem já veio</p>
-      <div class="vozes__palco" id="vozes-palco" aria-live="polite"></div>
-      <div class="vozes__pontos" id="vozes-pontos" role="tablist" aria-label="Depoimentos"></div>
+      <header class="vozes__topo">
+        <p class="rotulo" data-revelar>(07) — Quem já veio</p>
+        <h2 data-revelar>Elas <em>voltam</em>.</h2>
+      </header>
+      <div class="vozes__corpo">
+        <div class="vozes__fotos" id="vozes-fotos" aria-hidden="true"></div>
+        <div class="vozes__lado">
+          <div class="vozes__palco" id="vozes-palco" aria-live="polite"></div>
+          <div class="vozes__nav">
+            <button class="vozes__seta" type="button" id="voz-ant" aria-label="Depoimento anterior">←</button>
+            <span class="vozes__conta"><b id="voz-n">01</b> / <span id="voz-total">04</span></span>
+            <button class="vozes__seta" type="button" id="voz-prox" aria-label="Próximo depoimento">→</button>
+            <span class="vozes__tempo"><i id="voz-tempo"></i></span>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- AGENDA -->
     <section class="agenda" id="agenda" data-cena="agenda">
       <header class="agenda__topo">
-        <p class="rotulo" data-revelar>(07) — Agenda</p>
+        <p class="rotulo" data-revelar>(08) — Agenda</p>
         <h2 data-revelar>Seu horário, <em>em quatro toques</em>.</h2>
         <p data-revelar>Monte o horário aqui e confirme no WhatsApp: a mensagem já vai escrita, com serviço, profissional, dia e hora.</p>
       </header>
@@ -308,7 +340,7 @@
     <!-- VISITA -->
     <section class="visita" id="visita" data-cena="visita">
       <div class="visita__info">
-        <p class="rotulo" data-revelar>(08) — Visita</p>
+        <p class="rotulo" data-revelar>(09) — Visita</p>
         <h2 data-revelar>Alameda das<br><em>Magnólias</em>, 140.</h2>
         <p class="estado" id="estado" data-revelar><i></i><span>—</span></p>
         <dl class="horarios" id="horarios" data-revelar></dl>
@@ -376,7 +408,7 @@
         <div class="zap__topo"><span class="zap__foto">S</span><span><b>Seda · ateliê</b><small>online</small></span></div>
         <div class="zap__fundo"><p class="zap__bolha" id="zap-msg"></p></div>
       </div>
-      <p class="modal__nota">Nesta demonstração nada é enviado. No site de verdade, o botão abre o WhatsApp do salão com essa mensagem pronta — é só apertar enviar.</p>
+      <p class="modal__nota" id="modal-nota">Nesta demonstração nada é enviado. No site de verdade, o botão abre o WhatsApp do salão com essa mensagem pronta — é só apertar enviar.</p>
       <div class="modal__acoes">
         <button class="botao botao--linha" type="button" id="copiar"><span>Copiar mensagem</span></button>
         <button class="botao botao--cheio" type="button" data-fechar><span>Entendi</span></button>

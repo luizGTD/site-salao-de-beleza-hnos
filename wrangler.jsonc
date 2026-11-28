@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "seda-salao-hnos",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-27",
+  "observability": {
+    "enabled": true
+  },
+  // o site (arquivos estáticos); o que não for arquivo cai no Worker (a API da agenda)
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS"
+  },
+  // banco das reservas (Cloudflare D1). Local: "wrangler dev --local" usa uma cópia na máquina.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "seda-agenda",
+      "database_id": "6d4549c4-6e50-419c-92bf-7e78f93e65ca",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
