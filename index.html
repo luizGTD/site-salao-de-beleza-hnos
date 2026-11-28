@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="carregando">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Seda — ateliê de beleza</title>
+  <meta name="description" content="Cabelo, unhas, pele e olhar num só endereço nos Jardins. Escolha os serviços, o dia e a hora: o horário chega marcado no WhatsApp.">
+  <meta name="theme-color" content="#f4eee6">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@400;500;600&display=swap">
+
+  <link rel="stylesheet" href="css/estilo.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+  <script src="config/salao.js" defer></script>
+  <script src="js/agenda.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script type="module" src="js/cena.js"></script>
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <!-- abertura -->
+  <div class="abertura" id="abertura" aria-hidden="true">
+    <div class="abertura__centro">
+      <p class="abertura__marca"><span>S</span><span>e</span><span>d</span><span>a</span></p>
+      <p class="abertura__frase">ateliê de beleza</p>
+    </div>
+    <div class="abertura__pe">
+      <span>Jardins · São Paulo</span>
+      <span class="abertura__linha"><i id="abertura-linha"></i></span>
+      <span><b id="abertura-conta">0</b>%</span>
+    </div>
+  </div>
+
+  <!-- 3D -->
+  <canvas class="cena" id="cena" aria-hidden="true"></canvas>
+  <div class="orbe-reserva" aria-hidden="true"></div>
+  <div class="grao" aria-hidden="true"></div>
+
+  <!-- cursor -->
+  <div class="cursor" aria-hidden="true">
+    <span class="cursor__anel"><em class="cursor__rotulo"></em></span>
+    <span class="cursor__ponto"></span>
+  </div>
+
+  <!-- topo -->
+  <header class="topo" id="topo">
+    <a class="marca" href="#inicio" aria-label="Seda, início">
+      <svg class="marca__sinal" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="18.5" fill="none" stroke="currentColor" stroke-width="1"/>
+        <path d="M26 13.5c-1.6-1.6-3.7-2.3-6-2.3-3.4 0-5.8 1.9-5.8 4.6 0 6 12 3.4 12 9.6 0 2.9-2.6 4.9-6.3 4.9-2.6 0-4.9-.9-6.5-2.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+      <span class="marca__nome">Seda</span>
+    </a>
+    <nav class="menu" aria-label="Principal">
+      <a href="#atelie" data-link>Ateliê</a>
+      <a href="#servicos" data-link>Serviços</a>
+      <a href="#ritual" data-link>Ritual</a>
+      <a href="#equipe" data-link>Equipe</a>
+      <a href="#visita" data-link>Visita</a>
+    </nav>
+    <a class="topo__agendar magnetico" href="#agenda" data-cursor="agendar">
+      <span>Agendar</span>
+      <span class="selo" id="selo" hidden>0</span>
+    </a>
+    <button class="topo__abrir" id="abrir-menu" type="button" aria-expanded="false" aria-controls="gaveta">
+      <span></span><span></span><b class="so-leitor">Menu</b>
+    </button>
+  </header>
+
+  <div class="gaveta" id="gaveta" hidden>
+    <nav aria-label="Menu">
+      <a href="#atelie">Ateliê</a>
+      <a href="#servicos">Serviços</a>
+      <a href="#ritual">Ritual</a>
+      <a href="#equipe">Equipe</a>
+      <a href="#agenda">Agendar</a>
+      <a href="#visita">Visita</a>
+    </nav>
+    <p class="gaveta__pe">Ter a sáb · Alameda das Magnólias, 140</p>
+  </div>
+
+  <main id="conteudo">
+
+    <!-- HERÓI -->
+    <section class="heroi" id="inicio" data-cena="inicio">
+      <p class="heroi__sobre rotulo" data-entra>Ateliê de beleza<br>Jardins — São Paulo</p>
+      <h1 class="heroi__titulo">
+        <span class="linha"><span>A beleza</span></span>
+        <span class="linha linha--recuo"><span>em estado</span></span>
+        <span class="linha"><span>de <em>seda.</em></span></span>
+      </h1>
+      <div class="heroi__pe">
+        <p data-entra>Cabelo, unhas, pele e olhar num só endereço. Escolha os serviços, o dia e a hora: o horário chega marcado no WhatsApp, sem troca de mensagens.</p>
+        <div class="heroi__acoes" data-entra>
+          <a class="botao magnetico" href="#agenda"><span>Marcar meu horário</span></a>
+          <a class="botao botao--linha" href="#servicos"><span>Serviços e preços</span></a>
+        </div>
+      </div>
+      <p class="heroi__dica" data-entra><i></i>toque na pérola</p>
+      <div class="heroi__rolar" data-entra><span>role</span><i></i></div>
+    </section>
+
+    <!-- FAIXA -->
+    <div class="faixa" aria-hidden="true">
+      <div class="faixa__trilho" id="faixa">
+        <span>corte</span><b>✦</b><span><em>coloração</em></span><b>✦</b><span>mechas</span><b>✦</b><span><em>manicure</em></span><b>✦</b><span>spa dos pés</span><b>✦</b><span><em>limpeza de pele</em></span><b>✦</b><span>sobrancelha</span><b>✦</b><span><em>cílios</em></span><b>✦</b><span>noivas</span><b>✦</b>
+      </div>
+    </div>
+
+    <!-- ATELIÊ -->
+    <section class="atelie" id="atelie" data-cena="atelie">
+      <div class="atelie__topo">
+        <p class="rotulo" data-revelar>(01) — O ateliê</p>
+        <div class="atelie__intro">
+          <h2 class="atelie__titulo" id="atelie-titulo">
+            <span class="linha"><span>Cuidar de si é</span></span>
+            <span class="linha"><span>um gesto <em>lento</em>.</span></span>
+          </h2>
+          <p class="atelie__lead" data-revelar>Por isso cada horário tem tempo de sobra, cada produto é escolhido a dedo e você sai daqui parecendo — e se sentindo — a melhor versão de si mesma.</p>
+        </div>
+      </div>
+      <ul class="pilares">
+        <li class="pilar" data-revelar>
+          <span class="pilar__num">01</span>
+          <h3>Tempo de sobra</h3>
+          <p>Nenhum horário é encaixado no do outro. Você chega e é atendida na hora marcada.</p>
+        </li>
+        <li class="pilar" data-revelar>
+          <span class="pilar__num">02</span>
+          <h3>Produto certo</h3>
+          <p>Marcas profissionais, escolhidas para o seu tipo de fio e de pele — nunca o mesmo para todo mundo.</p>
+        </li>
+        <li class="pilar" data-revelar>
+          <span class="pilar__num">03</span>
+          <h3>Resultado que dura</h3>
+          <p>Você sai com as dicas para manter em casa e com o próximo retorno já sugerido.</p>
+        </li>
+      </ul>
+      <div class="atelie__fotos">
+        <figure class="foto foto--alta" data-foto>
+          <img src="https://images.unsplash.com/photo-1676536162793-faa565d976d4?w=1000&q=80&auto=format&fit=crop" alt="Parede em arco com prateleiras de esmaltes e vasos de plantas no salão" loading="lazy" data-parallax="-12">
+          <figcaption>A parede dos esmaltes — 214 cores</figcaption>
+        </figure>
+        <div class="atelie__texto">
+          <p data-revelar>Um sobrado de 1950 nos Jardins, com pé-direito alto, luz natural e cinco cadeiras — nunca mais do que isso. Aqui ninguém espera em pé e nenhum horário é encaixado no do outro.</p>
+          <dl class="numeros">
+            <div data-revelar><dt><span data-contar="17">0</span></dt><dd>anos de ateliê</dd></div>
+            <div data-revelar><dt><span data-contar="5">0</span></dt><dd>especialistas</dd></div>
+            <div data-revelar><dt><span data-contar="4.9" data-casas="1">0</span></dt><dd>nota das clientes</dd></div>
+            <div data-revelar><dt><span>0</span></dt><dd>pressa</dd></div>
+          </dl>
+        </div>
+        <figure class="foto foto--larga" data-foto>
+          <img src="https://images.unsplash.com/photo-1781450090585-1a511b7066d9?w=1400&q=80&auto=format&fit=crop" alt="Salão com cadeiras claras, espelhos em arco e trilho de luz" loading="lazy" data-parallax="-10">
+          <figcaption>O salão principal, no térreo</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ESPECIALIDADES (horizontal) -->
+    <section class="especialidades" id="especialidades" data-cena="especialidades">
+      <div class="especialidades__trilho" id="trilho">
+        <div class="especialidades__intro">
+          <p class="rotulo">(02) — Especialidades</p>
+          <h2>Cinco ateliês,<br><em>um só</em> endereço.</h2>
+          <p class="especialidades__dica"><span>role para o lado</span><i></i></p>
+        </div>
+        <!-- cartões montados pelo app.js a partir do config -->
+      </div>
+    </section>
+
+    <!-- SERVIÇOS -->
+    <section class="servicos" id="servicos" data-cena="servicos">
+      <header class="servicos__topo">
+        <p class="rotulo" data-revelar>(03) — Serviços &amp; preços</p>
+        <h2 data-revelar>Escolha com <em>calma</em>.</h2>
+        <p data-revelar>Toque em <b class="mais-mini">+</b> para montar o seu horário. O preço é o do caixa, sem surpresa.</p>
+      </header>
+      <div class="abas" role="tablist" aria-label="Categorias" id="abas"></div>
+      <ul class="lista" id="lista" aria-live="polite"></ul>
+    </section>
+
+    <!-- RITUAL -->
+    <section class="ritual" id="ritual" data-cena="ritual">
+      <div class="ritual__fixo">
+        <p class="rotulo ritual__rotulo">(04) — O ritual Seda</p>
+        <div class="ritual__romanos" aria-hidden="true"><span>I</span><span>II</span><span>III</span><span>IV</span></div>
+        <ol class="ritual__passos">
+          <li class="passo">
+            <h3>Acolher</h3>
+            <p>Chá da casa, roupão de algodão e cinco minutos sem celular. O atendimento começa antes da cadeira.</p>
+          </li>
+          <li class="passo">
+            <h3>Entender</h3>
+            <p>Conversa olho no olho: rotina, histórico, fotos de referência. Só depois disso alguém pega a tesoura.</p>
+          </li>
+          <li class="passo">
+            <h3>Cuidar</h3>
+            <p>Produtos escolhidos para o seu fio e a sua pele, com técnica e sem pressa — cada horário tem folga.</p>
+          </li>
+          <li class="passo">
+            <h3>Revelar</h3>
+            <p>Finalização, espelho e as dicas para o resultado durar em casa. E o próximo horário, se quiser.</p>
+          </li>
+        </ol>
+        <div class="ritual__barra"><i id="ritual-barra"></i></div>
+      </div>
+    </section>
+
+    <!-- EQUIPE -->
+    <section class="equipe" id="equipe" data-cena="equipe">
+      <header class="equipe__topo">
+        <p class="rotulo" data-revelar>(05) — Equipe</p>
+        <h2 data-revelar>As mãos <em>por trás</em>.</h2>
+      </header>
+      <div class="equipe__grade" id="equipe-grade"></div>
+    </section>
+
+    <!-- VOZES -->
+    <section class="vozes" id="vozes" data-cena="vozes">
+      <p class="rotulo" data-revelar>(06) — Quem já veio</p>
+      <div class="vozes__palco" id="vozes-palco" aria-live="polite"></div>
+      <div class="vozes__pontos" id="vozes-pontos" role="tablist" aria-label="Depoimentos"></div>
+    </section>
+
+    <!-- AGENDA -->
+    <section class="agenda" id="agenda" data-cena="agenda">
+      <header class="agenda__topo">
+        <p class="rotulo" data-revelar>(07) — Agenda</p>
+        <h2 data-revelar>Seu horário, <em>em quatro toques</em>.</h2>
+        <p data-revelar>Monte o horário aqui e confirme no WhatsApp: a mensagem já vai escrita, com serviço, profissional, dia e hora.</p>
+      </header>
+
+      <div class="agenda__corpo">
+        <div class="agenda__passos">
+          <fieldset class="etapa" id="etapa-servicos">
+            <legend><span class="etapa__num">1</span>Serviços</legend>
+            <div class="escolhidos" id="escolhidos"></div>
+            <details class="rapido">
+              <summary>+ adicionar serviço</summary>
+              <div class="rapido__grade" id="rapido"></div>
+            </details>
+          </fieldset>
+
+          <fieldset class="etapa" id="etapa-prof">
+            <legend><span class="etapa__num">2</span>Com quem</legend>
+            <div class="opcoes opcoes--prof" id="profs"></div>
+          </fieldset>
+
+          <fieldset class="etapa" id="etapa-dia">
+            <legend><span class="etapa__num">3</span>Dia</legend>
+            <div class="dias" id="dias"></div>
+          </fieldset>
+
+          <fieldset class="etapa" id="etapa-hora">
+            <legend><span class="etapa__num">4</span>Horário</legend>
+            <div class="horas" id="horas"><p class="vazio">Escolha um dia para ver os horários livres.</p></div>
+          </fieldset>
+
+          <fieldset class="etapa" id="etapa-nome">
+            <legend><span class="etapa__num">5</span>Seu nome</legend>
+            <label class="campo">
+              <span class="so-leitor">Seu nome</span>
+              <input id="nome" type="text" autocomplete="given-name" placeholder="Como podemos te chamar?" maxlength="60">
+            </label>
+            <label class="campo">
+              <span class="so-leitor">Observação</span>
+              <textarea id="obs" rows="2" maxlength="240" placeholder="Alguma observação? (opcional) — ex.: cabelo na altura do ombro"></textarea>
+            </label>
+          </fieldset>
+        </div>
+
+        <aside class="resumo" id="resumo" aria-label="Resumo do agendamento">
+          <p class="resumo__titulo">Seu horário</p>
+          <ul class="resumo__lista" id="resumo-lista"></ul>
+          <dl class="resumo__dados">
+            <div><dt>Com</dt><dd id="r-prof">—</dd></div>
+            <div><dt>Quando</dt><dd id="r-quando">—</dd></div>
+            <div><dt>Duração</dt><dd id="r-dur">—</dd></div>
+          </dl>
+          <p class="resumo__total"><span>Total</span><b id="r-total">R$ 0</b></p>
+          <button class="botao botao--cheio" id="confirmar" type="button" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.6 14.2c-.2.7-1.4 1.3-2 1.4-.5 0-1.1.2-3.6-.8-3-1.2-4.9-4.2-5-4.4-.2-.2-1.2-1.6-1.2-3s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .7.5l.9 2.2c.1.2.1.4 0 .6l-.4.6-.4.5c-.2.2-.3.4-.1.7.2.3.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.8 1.7.3.2.5.1.7-.1l.9-1.1c.2-.3.4-.3.7-.2l2.1 1c.3.2.5.2.6.4.1.1.1.7-.1 1.5Z" fill="currentColor"/></svg>
+            <span>Confirmar no WhatsApp</span>
+          </button>
+          <p class="resumo__falta" id="falta">Escolha pelo menos um serviço.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VISITA -->
+    <section class="visita" id="visita" data-cena="visita">
+      <div class="visita__info">
+        <p class="rotulo" data-revelar>(08) — Visita</p>
+        <h2 data-revelar>Alameda das<br><em>Magnólias</em>, 140.</h2>
+        <p class="estado" id="estado" data-revelar><i></i><span>—</span></p>
+        <dl class="horarios" id="horarios" data-revelar></dl>
+        <p class="visita__extra" data-revelar>Manobrista na porta · café e chá à vontade · acessível no térreo</p>
+      </div>
+      <figure class="mapa" data-revelar aria-label="Mapa ilustrado do entorno do ateliê">
+        <svg viewBox="0 0 600 520" role="img" aria-labelledby="mapa-t">
+          <title id="mapa-t">Mapa ilustrado: o ateliê fica na esquina da Alameda das Magnólias com a Rua dos Ipês</title>
+          <defs>
+            <pattern id="quadras" width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+              <rect width="60" height="60" fill="none"/>
+              <path d="M0 0H60M0 0V60" stroke="currentColor" stroke-opacity=".12" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="600" height="520" fill="url(#quadras)"/>
+          <path class="mapa__rua" d="M-20 380 C 140 330, 300 360, 620 210" />
+          <path class="mapa__rua mapa__rua--fina" d="M180 -20 C 220 160, 250 300, 300 540" />
+          <path class="mapa__rua mapa__rua--fina" d="M420 -20 C 410 140, 450 300, 520 540" />
+          <circle class="mapa__praca" cx="455" cy="110" r="46"/>
+          <text x="455" y="114" text-anchor="middle" class="mapa__txt">praça</text>
+          <text x="40" y="350" class="mapa__txt" transform="rotate(-9 40 350)">Al. das Magnólias</text>
+          <text x="262" y="470" class="mapa__txt" transform="rotate(78 262 470)">R. dos Ipês</text>
+          <g class="mapa__pino" transform="translate(262 352)">
+            <circle r="30" class="mapa__onda"/>
+            <circle r="9"/>
+          </g>
+          <text x="282" y="330" class="mapa__nome">Seda</text>
+        </svg>
+        <figcaption>Endereço fictício — a Seda é um salão de demonstração.</figcaption>
+      </figure>
+    </section>
+  </main>
+
+  <!-- RODAPÉ -->
+  <footer class="rodape" data-cena="rodape">
+    <div class="rodape__cta">
+      <p>Pronta para o seu ritual?</p>
+      <a class="botao botao--claro magnetico" href="#agenda"><span>Marcar horário</span></a>
+    </div>
+    <p class="rodape__marca" aria-hidden="true"><span>S</span><span>e</span><span>d</span><span>a</span></p>
+    <div class="rodape__pe">
+      <span>Seda — ateliê de beleza · desde 2009</span>
+      <a href="https://www.instagram.com/" target="_blank" rel="noopener" id="link-insta">@seda.atelie</a>
+      <span>A Seda é fictícia: nomes, preços, endereço e depoimentos são de exemplo. Fotos: Unsplash.</span>
+      <a href="https://hnos.pages.dev/" target="_blank" rel="noopener">site de demonstração feito pela <b>HNOS</b></a>
+    </div>
+  </footer>
+
+  <!-- barra no celular -->
+  <a class="barra" id="barra" href="#agenda" hidden>
+    <span id="barra-txt">1 serviço</span>
+    <b>Agendar →</b>
+  </a>
+
+  <!-- aviso -->
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+  <!-- prévia do WhatsApp -->
+  <dialog class="modal" id="modal" aria-labelledby="modal-t">
+    <div class="modal__caixa">
+      <button class="modal__fechar" type="button" data-fechar aria-label="Fechar">×</button>
+      <p class="rotulo">demonstração</p>
+      <h3 id="modal-t">Assim o pedido chega no <em>WhatsApp</em> da Seda.</h3>
+      <div class="zap">
+        <div class="zap__topo"><span class="zap__foto">S</span><span><b>Seda · ateliê</b><small>online</small></span></div>
+        <div class="zap__fundo"><p class="zap__bolha" id="zap-msg"></p></div>
+      </div>
+      <p class="modal__nota">Nesta demonstração nada é enviado. No site de verdade, o botão abre o WhatsApp do salão com essa mensagem pronta — é só apertar enviar.</p>
+      <div class="modal__acoes">
+        <button class="botao botao--linha" type="button" id="copiar"><span>Copiar mensagem</span></button>
+        <button class="botao botao--cheio" type="button" data-fechar><span>Entendi</span></button>
+      </div>
+    </div>
+  </dialog>
+
+  <noscript><p class="sem-js">Este site precisa de JavaScript para montar a agenda.</p></noscript>
+</body>
+</html>
