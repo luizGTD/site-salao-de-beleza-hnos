@@ -1,6 +1,6 @@
 /*
  * SEDA — o site: monta as seções a partir do config/salao.js, anima com GSAP + ScrollTrigger,
- * rola com Lenis, move a cena 3D (window.SEDA_3D) e cuida da agenda.
+ * rola com Lenis e cuida da agenda.
  * Sem GSAP ou com "reduzir movimento", tudo aparece parado, uma seção embaixo da outra.
  */
 (function () {
@@ -33,45 +33,6 @@
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   if (!animar) raiz.classList.add('sem-animacao');
-
-  // ================================================================ estado da cena 3D
-  var CENAS = {
-    inicio: { x: 0.85, y: -0.78, escala: 0.5, ruido: 1, cor: '#f1e4da', fita: 1, giro: 0 },
-    atelie: { x: -2.5, y: 1.4, escala: 0.32, ruido: 1.25, cor: '#efd5c9', fita: 0.9, giro: 1.4 },
-    especialidades: { x: 2.45, y: 1.25, escala: 0.34, ruido: 1, cor: '#ecd8c6', fita: 0.5, giro: 2.4 },
-    servicos: { x: 2.6, y: -1.3, escala: 0.34, ruido: 0.9, cor: '#e9d3c3', fita: 0.35, giro: 3 },
-    ritual: { x: -1.75, y: 0.05, escala: 0.78, ruido: 1, cor: '#f1e4da', fita: 1, giro: 3.6 },
-    lookbook: { x: 0, y: 0, escala: 0.5, ruido: 1.1, cor: '#f2e6dc', fita: 0.8, giro: 4 },
-    equipe: { x: -2.55, y: 1.25, escala: 0.38, ruido: 1.1, cor: '#efdcd0', fita: 0.6, giro: 4.4 },
-    vozes: { x: 2.6, y: 1.4, escala: 0.28, ruido: 0.9, cor: '#f4eae2', fita: 0.55, giro: 5 },
-    agenda: { x: -2.75, y: 1.4, escala: 0.28, ruido: 1, cor: '#ecd5c2', fita: 0.2, giro: 5.6 },
-    visita: { x: 2.65, y: 1.25, escala: 0.34, ruido: 1, cor: '#efe0d4', fita: 0.4, giro: 6.2 },
-    rodape: { x: 1.72, y: 0.66, escala: 0.29, ruido: 1.3, cor: '#d9b48c', fita: 1, giro: 7 }
-  };
-  var CENAS_MOVEL = {
-    inicio: { x: -0.38, y: 0.05, escala: 0.36 },
-    atelie: { x: 0.85, y: 1.72, escala: 0.2 },
-    especialidades: { x: 0.7, y: 1.5, escala: 0.26 },
-    servicos: { x: 0.75, y: 1.55, escala: 0.22 },
-    ritual: { x: 0, y: 0.75, escala: 0.7 },
-    lookbook: { x: 0, y: 0, escala: 0.4 },
-    equipe: { x: -0.75, y: 1.5, escala: 0.26 },
-    vozes: { x: 0.8, y: 1.6, escala: 0.2 },
-    agenda: { x: 0.8, y: 1.6, escala: 0.2 },
-    visita: { x: 0.8, y: 1.5, escala: 0.24 },
-    rodape: { x: 0.85, y: 1.45, escala: 0.22 }
-  };
-  // sem animação o ritual vira uma lista à esquerda: a pérola vai para a direita
-  if (!animar) CENAS.ritual = Object.assign({}, CENAS.ritual, { x: 1.9, escala: 0.6 });
-  var CORES_RITUAL = ['#f1e4da', '#e8c79d', '#e9b2a5', '#f7f0e9'];
-  var cenaAtual = 'inicio';
-  window.SEDA_3D = Object.assign({}, CENAS.inicio);
-  function aplicarCena(nome, extra) {
-    cenaAtual = nome;
-    var base = Object.assign({}, CENAS[nome] || CENAS.inicio, ehMovel() ? CENAS_MOVEL[nome] : null, extra || null);
-    window.SEDA_3D = base;
-  }
-  aplicarCena('inicio');
 
   // ================================================================ montagem a partir do config
   function catDe(id) { for (var i = 0; i < S.categorias.length; i++) if (S.categorias[i].id === id) return S.categorias[i]; return null; }
@@ -365,7 +326,6 @@
       b.setAttribute('aria-pressed', sim ? 'true' : 'false');
       b.setAttribute('aria-label', (sim ? 'Tirar ' : 'Adicionar ') + A.acharServico(S, b.dataset.id).nome + ' da agenda');
     });
-    document.dispatchEvent(new CustomEvent('seda:pulso'));
   }
 
   // atalho dentro da agenda
@@ -662,7 +622,6 @@
   var ultimoY = 0;
   function aoRolar() {
     var y = window.scrollY;
-    window.SEDA_ROLAGEM = y;
     topo.classList.toggle('com-fundo', y > 40);
     topo.classList.toggle('recolhido', y > 400 && y > ultimoY + 2 && !$('#gaveta:not([hidden])'));
     if (y < ultimoY - 2) topo.classList.remove('recolhido');
@@ -742,13 +701,6 @@
     ab.parentNode.removeChild(ab);
     $$('.heroi__titulo .linha > span').forEach(function (s) { s.style.transform = 'none'; });
     abrirSite();
-    // sem GSAP: a cena 3D acompanha as seções por IntersectionObserver
-    if ('IntersectionObserver' in window) {
-      var ioc = new IntersectionObserver(function (ents) {
-        ents.forEach(function (en) { if (en.isIntersecting) aplicarCena(en.target.dataset.cena); });
-      }, { rootMargin: '-45% 0px -45% 0px' });
-      $$('[data-cena]').forEach(function (s) { ioc.observe(s); });
-    }
     // os números aparecem já no valor final
     $$('[data-contar]').forEach(function (n) { n.textContent = (+n.dataset.contar).toLocaleString('pt-BR', { minimumFractionDigits: +(n.dataset.casas || 0) }); });
     $('.mapa').classList.add('visivel');
@@ -794,7 +746,7 @@
       }, 0.05);
     tl.eventCallback('onComplete', function () {
       performance.mark('seda:abertura-contou');
-      // espera as fontes no máximo mais 0,3 s (a cena 3D é montada depois, com o site aberto)
+      // espera as fontes no máximo mais 0,3 s
       var limite = Date.now() + 300;
       (function checar() {
         if (!document.fonts || document.fonts.status === 'loaded' || Date.now() > limite) sair();
@@ -820,17 +772,10 @@
     }
   })();
 
-  // ---------------------------------------------------------------- cena por seção
-  $$('[data-cena]').forEach(function (s) {
-    ST.create({
-      trigger: s, start: 'top 55%', end: 'bottom 45%',
-      onToggle: function (self) { if (self.isActive && s.dataset.cena !== 'ritual') aplicarCena(s.dataset.cena); }
-    });
-  });
   // o herói "afunda" ao rolar
   gsap.to('.heroi__foto img', { yPercent: -10, ease: 'none', scrollTrigger: { trigger: '.heroi', start: 'top top', end: 'bottom top', scrub: true } });
   gsap.to('.heroi__foto', { y: -60, ease: 'none', scrollTrigger: { trigger: '.heroi', start: 'top top', end: 'bottom top', scrub: true } });
-  // o título se abre para os lados, abrindo caminho para a pérola
+  // o título se abre para os lados
   $$('.heroi__titulo .linha').forEach(function (l, i) {
     gsap.to(l, { x: function () { return (i % 2 ? 1 : -1) * window.innerWidth * (0.22 + i * 0.06); }, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.heroi', start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
   });
@@ -903,7 +848,6 @@
       gsap.fromTo($$('.c', entra), { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7, stagger: 0.022, ease: 'expo.out', delay: antes >= 0 ? 0.2 : 0, overwrite: true });
       gsap.fromTo($('p', entra), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out', delay: antes >= 0 ? 0.3 : 0.1, overwrite: true });
       gsap.to(spans, { yPercent: -100 * i, duration: 0.8, ease: 'expo.inOut' });
-      if (cenaAtual === 'ritual') aplicarCena('ritual', { cor: CORES_RITUAL[i], giro: 3.6 + i * 1.3, ruido: 0.9 + i * 0.25 });
     }
     ST.create({
       trigger: '.ritual', start: 'top top', end: 'bottom bottom',
@@ -915,10 +859,7 @@
     });
     ST.create({
       trigger: '.ritual', start: 'top 55%', end: 'bottom 45%',
-      onToggle: function (self) {
-        raiz.classList.toggle('escuro', self.isActive);
-        if (self.isActive) aplicarCena('ritual', { cor: CORES_RITUAL[Math.max(0, atual)], giro: 3.6 + Math.max(0, atual) * 1.3 });
-      }
+      onToggle: function (self) { raiz.classList.toggle('escuro', self.isActive); }
     });
     mostrar(0);
   })();
@@ -973,11 +914,6 @@
   gsap.from('.rodape__marca span', {
     yPercent: 100, duration: 1.6, stagger: 0.08, ease: 'expo.out',
     scrollTrigger: { trigger: '.rodape__marca', start: 'top 92%' }
-  });
-
-  // pulso da pérola dá um "respiro" no título
-  document.addEventListener('seda:pulso', function () {
-    if (cenaAtual === 'inicio') gsap.fromTo('.heroi__titulo em', { letterSpacing: '0.04em' }, { letterSpacing: '-0.035em', duration: 1.4, ease: 'elastic.out(1, .5)' });
   });
 
   ST.sort();

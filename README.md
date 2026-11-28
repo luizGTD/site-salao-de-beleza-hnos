@@ -17,7 +17,7 @@ npx wrangler d1 migrations apply seda-agenda --local
 npx wrangler dev --local
 ```
 
-Depois abra o endereço que aparecer (http://localhost:5517/ ou http://localhost:8787/). Abrir o `index.html` direto como `file://` não funciona, porque a cena 3D é um módulo ES.
+Depois abra o endereço que aparecer (http://localhost:5517/ ou http://localhost:8787/).
 
 ## Arquivos
 
@@ -25,8 +25,7 @@ Depois abra o endereço que aparecer (http://localhost:5517/ ou http://localhost
 |---|---|
 | `config/salao.js` | tudo o que muda por cliente: nome, WhatsApp, horários, serviços, preços, equipe, depoimentos. Com `demo: true`, o botão mostra a mensagem em vez de abrir o WhatsApp |
 | `js/agenda.js` | a lógica da agenda, sem tela: horários livres, quem atende, validação, total e a mensagem do WhatsApp. Usada pelo site e pelo servidor (também roda no Node) |
-| `js/app.js` | monta as seções a partir do config, anima (GSAP + ScrollTrigger + Lenis), move a cena 3D e cuida da interface da agenda |
-| `js/cena.js` | Three.js: pérola líquida iridescente, fita de seda, pérolas em órbita e pó dourado |
+| `js/app.js` | monta as seções a partir do config, anima (GSAP + ScrollTrigger + Lenis) e cuida da interface da agenda |
 | `css/estilo.css` | Jost (títulos) + Manrope (texto); marfim, tinta e champanhe |
 | `worker/index.js` | servidor (Cloudflare Worker): serve o site e a API da agenda |
 | `migrations/` | a tabela `reservas` do banco (Cloudflare D1) |

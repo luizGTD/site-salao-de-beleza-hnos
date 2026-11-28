@@ -16,23 +16,12 @@
 
   <link rel="stylesheet" href="css/estilo.css">
 
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-    }
-  }
-  </script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
   <script src="config/salao.js" defer></script>
   <script src="js/agenda.js" defer></script>
   <script src="js/app.js" defer></script>
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js" crossorigin>
-  <script type="module" src="js/cena.js"></script>
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -50,9 +39,6 @@
     </div>
   </div>
 
-  <!-- 3D -->
-  <canvas class="cena" id="cena" aria-hidden="true"></canvas>
-  <div class="orbe-reserva" aria-hidden="true"></div>
   <div class="grao" aria-hidden="true"></div>
 
 
@@ -96,7 +82,7 @@
   <main id="conteudo">
 
     <!-- HERÓI -->
-    <section class="heroi" id="inicio" data-cena="inicio">
+    <section class="heroi" id="inicio">
       <figure class="heroi__foto">
         <img src="https://images.unsplash.com/photo-1678567535515-e23d231697a1?w=1100&q=80&auto=format&fit=crop" alt="Cliente com cabelo longo em ondas cor de mel" fetchpriority="high">
         <figcaption>Ondas mel · corte &amp; cor</figcaption>
@@ -114,7 +100,6 @@
           <a class="botao botao--linha" href="#servicos"><span>Serviços e preços</span></a>
         </div>
       </div>
-      <p class="heroi__dica" data-entra><i></i>toque na pérola</p>
       <div class="heroi__rolar" data-entra><span>role</span><i></i></div>
     </section>
 
@@ -126,7 +111,7 @@
     </div>
 
     <!-- ATELIÊ -->
-    <section class="atelie" id="atelie" data-cena="atelie">
+    <section class="atelie" id="atelie">
       <div class="atelie__topo">
         <p class="rotulo" data-revelar>(01) — O ateliê</p>
         <div class="atelie__intro">
@@ -185,7 +170,7 @@
     </section>
 
     <!-- ESPECIALIDADES (horizontal) -->
-    <section class="especialidades" id="especialidades" data-cena="especialidades">
+    <section class="especialidades" id="especialidades">
       <div class="especialidades__trilho" id="trilho">
         <div class="especialidades__intro">
           <p class="rotulo">(02) — Especialidades</p>
@@ -197,7 +182,7 @@
     </section>
 
     <!-- SERVIÇOS -->
-    <section class="servicos" id="servicos" data-cena="servicos">
+    <section class="servicos" id="servicos">
       <header class="servicos__topo">
         <p class="rotulo" data-revelar>(03) — Serviços &amp; preços</p>
         <h2 data-revelar>Escolha com <em>calma</em>.</h2>
@@ -208,7 +193,7 @@
     </section>
 
     <!-- RITUAL -->
-    <section class="ritual" id="ritual" data-cena="ritual">
+    <section class="ritual" id="ritual">
       <div class="ritual__fixo">
         <p class="rotulo ritual__rotulo">(04) — O ritual Seda</p>
         <div class="ritual__romanos" aria-hidden="true"><span>I</span><span>II</span><span>III</span><span>IV</span></div>
@@ -235,7 +220,7 @@
     </section>
 
     <!-- LOOKBOOK -->
-    <section class="lookbook" id="lookbook" data-cena="lookbook">
+    <section class="lookbook" id="lookbook">
       <div class="lookbook__fixo">
         <p class="rotulo lookbook__rotulo">(05) — Lookbook</p>
         <h2 class="lookbook__titulo" id="lookbook-titulo">Cada visita,<br><em>um retrato.</em></h2>
@@ -244,7 +229,7 @@
     </section>
 
     <!-- EQUIPE -->
-    <section class="equipe" id="equipe" data-cena="equipe">
+    <section class="equipe" id="equipe">
       <header class="equipe__topo">
         <p class="rotulo" data-revelar>(06) — Equipe</p>
         <h2 data-revelar>As mãos <em>por trás</em>.</h2>
@@ -253,7 +238,7 @@
     </section>
 
     <!-- VOZES -->
-    <section class="vozes" id="vozes" data-cena="vozes">
+    <section class="vozes" id="vozes">
       <header class="vozes__topo">
         <p class="rotulo" data-revelar>(07) — Quem já veio</p>
         <h2 data-revelar>Elas <em>voltam</em>.</h2>
@@ -273,7 +258,7 @@
     </section>
 
     <!-- AGENDA -->
-    <section class="agenda" id="agenda" data-cena="agenda">
+    <section class="agenda" id="agenda">
       <header class="agenda__topo">
         <p class="rotulo" data-revelar>(08) — Agenda</p>
         <h2 data-revelar>Seu horário, <em>em quatro toques</em>.</h2>
@@ -338,7 +323,7 @@
     </section>
 
     <!-- VISITA -->
-    <section class="visita" id="visita" data-cena="visita">
+    <section class="visita" id="visita">
       <div class="visita__info">
         <p class="rotulo" data-revelar>(09) — Visita</p>
         <h2 data-revelar>Alameda das<br><em>Magnólias</em>, 140.</h2>
@@ -375,7 +360,7 @@
   </main>
 
   <!-- RODAPÉ -->
-  <footer class="rodape" data-cena="rodape">
+  <footer class="rodape">
     <div class="rodape__cta">
       <p>Pronta para o seu ritual?</p>
       <a class="botao botao--claro magnetico" href="#agenda"><span>Marcar horário</span></a>
